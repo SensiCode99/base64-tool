@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Base64 Tool — SensiCode99 Tools</title>
+<style>
+:root{--bg:#0b0f17;--panel:#121828;--panel2:#0f1422;--border:#232b42;--text:#e7eaf3;--muted:#8b93a7;--accent:#7c5cff;--accent2:#9d86ff;--bad:#ff5c7a;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+.wrap{max-width:820px;margin:0 auto;padding:32px 20px 64px}
+a.back{color:var(--muted);text-decoration:none;font-size:14px}
+a.back:hover{color:var(--accent2)}
+h1{font-size:28px;margin:10px 0 4px}
+.sub{color:var(--muted);margin:0 0 24px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+textarea{width:100%;min-height:150px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:12px;font-family:var(--mono);font-size:13.5px;resize:vertical;word-break:break-all}
+textarea:focus{outline:none;border-color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer}
+button:hover{filter:brightness(1.12)}
+button.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.status{font-size:14px;min-height:22px;margin:4px 0 12px;font-family:var(--mono)}
+.status.err{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← All tools</a>
+  <h1>🔤 Base64 Tool</h1>
+  <p class="sub">Encode and decode Base64. Fully UTF-8 safe — emoji and accented characters included.</p>
+
+  <div class="panel">
+    <label for="input">Input</label>
+    <textarea id="input" placeholder="Type or paste text here…" spellcheck="false"></textarea>
+    <div class="row">
+      <button id="btnEncode">Encode →</button>
+      <button id="btnDecode" class="ghost">← Decode</button>
+      <button id="btnSwap" class="ghost">⇅ Swap</button>
+      <button id="btnClear" class="ghost">Clear</button>
+    </div>
+    <div id="status" class="status"></div>
+    <label for="output">Output</label>
+    <textarea id="output" readonly placeholder="Result will appear here…" spellcheck="false"></textarea>
+    <div class="row">
+      <button id="btnCopy" class="ghost">Copy output</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function b64Encode(str) {
+  var bytes = new TextEncoder().encode(str);
+  var bin = '';
+  var CHUNK = 0x8000;
+  for (var i = 0; i < bytes.length; i += CHUNK) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(bin);
+}
+function b64Decode(b64) {
+  var clean = String(b64).replace(/\s+/g, '');
+  var bin = atob(clean); // throws on invalid base64
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+if (typeof document !== 'undefined') {
+  var $ = function (id) { return document.getElementById(id); };
+  var status = $('status');
+  function run(fn, errPrefix) {
+    status.textContent = '';
+    status.className = 'status';
+    try { $('output').value = fn($('input').value); }
+    catch (e) { status.className = 'status err'; status.textContent = '✗ ' + errPrefix + ': ' + e.message; $('output').value = ''; }
+  }
+  $('btnEncode').addEventListener('click', function () { run(b64Encode, 'Could not encode'); });
+  $('btnDecode').addEventListener('click', function () { run(b64Decode, 'Invalid Base64 input'); });
+  $('btnSwap').addEventListener('click', function () {
+    var t = $('input').value;
+    $('input').value = $('output').value;
+    $('output').value = t;
+    status.textContent = '';
+  });
+  $('btnClear').addEventListener('click', function () { $('input').value = ''; $('output').value = ''; status.textContent = ''; });
+  $('btnCopy').addEventListener('click', function () {
+    var out = $('output').value;
+    if (!out) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out);
+    else { $('output').select(); document.execCommand('copy'); }
+  });
+}
+</script>
+</body>
+</html>
